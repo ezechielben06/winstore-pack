@@ -14,6 +14,7 @@ import {
 import { useTheme } from "../../context/ThemeContext";
 import ImageUploader from "./ImageUploader";
 import VariantManager from "./VariantManager";
+import PackItemSelector from "./PackItemSelector";
 
 // ✅ Génère l'ID suivant selon la convention w/p/m/mp
 const generateNextId = (category, type, existingProducts = []) => {
@@ -52,7 +53,7 @@ const emptyForm = () => ({
   image: "",
   tags: "",
   popularity: "",
-  items: "",
+  items: [],
   color: "from-pink-400 to-rose-400",
   variants: [],
 });
@@ -169,8 +170,10 @@ const ProductForm = ({
           : "",
         popularity: editingProduct.popularity || "",
         items: Array.isArray(editingProduct.items)
-          ? editingProduct.items.join("\n")
-          : "",
+          ? editingProduct.items
+          : typeof editingProduct.items === "string"
+          ? editingProduct.items.split("\n").filter(Boolean)
+          : [],
         color: editingProduct.color || "from-pink-400 to-rose-400",
         variants: editingProduct.variants || [],
       });
@@ -262,6 +265,7 @@ const ProductForm = ({
       popularity: formData.popularity || "",
       color: formData.color || "from-pink-400 to-rose-400",
       variants: formData.variants || [],
+      items: Array.isArray(formData.items) ? formData.items : [],
     };
 
     if (formData.price !== "" && formData.price != null) {
@@ -271,13 +275,6 @@ const ProductForm = ({
 
     if (formData.priceRange.trim()) {
       newProduct.priceRange = formData.priceRange.trim();
-    }
-
-    if (formData.items.trim()) {
-      newProduct.items = formData.items
-        .split("\n")
-        .map((i) => i.trim())
-        .filter(Boolean);
     }
 
     onSave(newProduct);
@@ -562,16 +559,11 @@ const ProductForm = ({
             </div>
 
             {formData.category === "pack" && (
-              <div>
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Articles du pack (1 par ligne)
-                </label>
-                <FormInput
-                  name="items"
-                  placeholder={"Parfum léger 🍭\nPetit carnet 📓\nStylo unique 🧑‍🎨"}
-                  rows="4"
-                  value={formData.items}
-                  onChange={updateField}
+              <div className="pt-2">
+                <PackItemSelector
+                  existingProducts={existingProducts}
+                  selectedItems={formData.items || []}
+                  onItemsChange={(items) => updateField("items", items)}
                   darkMode={darkMode}
                 />
               </div>
