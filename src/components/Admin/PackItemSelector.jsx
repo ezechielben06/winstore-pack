@@ -1,23 +1,25 @@
 // 📄 src/components/Admin/PackItemSelector.jsx
 import { useState } from "react";
-import { Plus, Trash2, Check, Package, Search } from "lucide-react";
+import { Plus, Trash2, Check, Search, Image as ImageIcon } from "lucide-react";
+
+// Résout un chemin d'image
+const getImagePath = (image) => {
+  if (!image) return null;
+  if (image.startsWith("http://") || image.startsWith("https://")) return image;
+  if (image.startsWith("/")) return image;
+  if (image.startsWith("images/")) return `/${image}`;
+  return `/images/${image}`;
+};
 
 const PackItemSelector = ({ existingProducts = [], selectedItems = [], onItemsChange, darkMode }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Filtrer uniquement les produits (exclure les packs) de la même catégorie / ou tous les produits
   const availableProducts = existingProducts.filter(p => p.category === "product");
   const filtered = availableProducts.filter(p =>
     p.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleAddProduct = (product) => {
-    // Vérifier si déjà présent
-    const existingIndex = selectedItems.findIndex(item => item === product.name || (typeof item === 'object' && item.name === product.name));
-    if (existingIndex >= 0) {
-      // Incrémenter ou ajouter en double si souhaité, ou ignorer
-      // Ici on permet de l'ajouter à nouveau sous forme de tableau ou de liste de chaînes
-    }
     const updated = [...selectedItems, product.name];
     onItemsChange(updated);
   };
@@ -27,19 +29,10 @@ const PackItemSelector = ({ existingProducts = [], selectedItems = [], onItemsCh
     onItemsChange(updated);
   };
 
-  const handleAddCustomItem = (e) => {
-    if (e.key === 'Enter' && e.target.value.trim()) {
-      e.preventDefault();
-      const updated = [...selectedItems, e.target.value.trim()];
-      onItemsChange(updated);
-      e.target.value = "";
-    }
-  };
-
   return (
     <div className="space-y-3">
       <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-        Articles composant le pack (Sélectionne dans la liste ou ajoute)
+        Articles composant le pack (Sélectionne dans la liste)
       </label>
 
       {/* Liste des articles déjà sélectionnés dans le pack */}
@@ -51,6 +44,10 @@ const PackItemSelector = ({ existingProducts = [], selectedItems = [], onItemsCh
         ) : (
           selectedItems.map((item, index) => {
             const itemName = typeof item === 'object' ? item.name : item;
+            // Retrouver le produit correspondant pour afficher son image
+            const matchedProd = availableProducts.find(p => p.name === itemName);
+            const imageUrl = matchedProd ? getImagePath(matchedProd.image) : null;
+
             return (
               <div
                 key={index}
@@ -58,16 +55,28 @@ const PackItemSelector = ({ existingProducts = [], selectedItems = [], onItemsCh
                   darkMode ? "bg-[#2a2a4a] border-[#2d3748] text-white" : "bg-gray-50 border-gray-200 text-gray-800"
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs font-medium">
-                  <span className="w-5 h-5 rounded-full bg-gold/20 text-gold flex items-center justify-center text-[10px] font-bold">
-                    {index + 1}
-                  </span>
-                  <span>{itemName}</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {/* Miniature produit */}
+                  <div className="w-8 h-8 rounded-lg bg-gray-200 dark:bg-[#1a1a2e] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    {imageUrl ? (
+                      <img
+                        src={imageUrl}
+                        alt={itemName}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <ImageIcon className="w-4 h-4 text-gray-400" />
+                    )}
+                  </div>
+                  <span className="text-xs font-medium truncate">{itemName}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(index)}
-                  className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-colors"
+                  className="p-1 text-red-400 hover:text-red-600 rounded-lg transition-colors flex-shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -92,34 +101,53 @@ const PackItemSelector = ({ existingProducts = [], selectedItems = [], onItemsCh
           />
         </div>
 
-        <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+        <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
           {filtered.length === 0 ? (
             <p className="text-[11px] text-gray-400 text-center py-2">Aucun produit trouvé</p>
           ) : (
             filtered.map((prod) => {
               const isSelected = selectedItems.includes(prod.name);
+              const imageUrl = getImagePath(prod.image);
+
               return (
                 <button
                   key={prod.id}
                   type="button"
                   onClick={() => !isSelected && handleAddProduct(prod)}
-                  className={`w-full flex items-center justify-between p-2 rounded-lg border text-left transition-all ${
+                  className={`w-full flex items-center justify-between p-2 rounded-xl border text-left transition-all ${
                     isSelected
                       ? "opacity-50 cursor-not-allowed bg-gold/5 border-gold/30 text-gold"
                       : darkMode ? "bg-[#1a1a2e] border-[#2d3748] hover:border-gold text-white" : "bg-white border-gray-200 hover:border-gold text-gray-800"
                   }`}
                   disabled={isSelected}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base">{prod.emoji || "✨"}</span>
-                    <span className="text-xs truncate">{prod.name}</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {/* Miniature image produit */}
+                    <div className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-[#2a2a4a] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={prod.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <ImageIcon className="w-4 h-4 text-gray-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium truncate">{prod.name}</p>
+                      <p className="text-[10px] text-gray-400">{prod.price ? `${prod.price.toLocaleString()} FCFA` : ""}</p>
+                    </div>
                   </div>
                   {isSelected ? (
-                    <span className="text-[10px] text-gold flex items-center gap-1">
+                    <span className="text-[10px] text-gold flex items-center gap-1 flex-shrink-0">
                       <Check className="w-3 h-3" /> Ajouté
                     </span>
                   ) : (
-                    <Plus className="w-3.5 h-3.5 text-gold flex-shrink-0" />
+                    <Plus className="w-4 h-4 text-gold flex-shrink-0" />
                   )}
                 </button>
               );
