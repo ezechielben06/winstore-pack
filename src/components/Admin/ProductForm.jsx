@@ -264,7 +264,7 @@ const ProductForm = ({
         : [],
       popularity: formData.popularity || "",
       color: formData.color || "from-pink-400 to-rose-400",
-      variants: formData.variants || [],
+      variants: formData.category === "product" ? (formData.variants || []) : [],
       items: Array.isArray(formData.items) ? formData.items : [],
     };
 
@@ -348,11 +348,11 @@ const ProductForm = ({
           )}
 
           {/* Section: Informations de base */}
-          <Section title="Informations" icon="📝" section="basic" expanded={expandedSections.basic} onToggle={toggleSection} darkMode={darkMode}>
+          <Section title="1. Informations principales" icon="📝" section="basic" expanded={expandedSections.basic} onToggle={toggleSection} darkMode={darkMode}>
             {/* Boutique */}
             <div>
               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Boutique
+                Boutique concernée
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -360,7 +360,7 @@ const ProductForm = ({
                   onClick={() => handleChangeType("women")}
                   className={`py-2 rounded-xl text-sm font-medium transition-all ${
                     formData.type === "women"
-                      ? "bg-feminine-primary text-white"
+                      ? "bg-feminine-primary text-white shadow-md"
                       : darkMode
                       ? "bg-[#2a2a4a] text-gray-400"
                       : "bg-gray-100 text-gray-600"
@@ -373,7 +373,7 @@ const ProductForm = ({
                   onClick={() => handleChangeType("men")}
                   className={`py-2 rounded-xl text-sm font-medium transition-all ${
                     formData.type === "men"
-                      ? "bg-masculine-primary text-white"
+                      ? "bg-masculine-primary text-white shadow-md"
                       : darkMode
                       ? "bg-[#2a2a4a] text-gray-400"
                       : "bg-gray-100 text-gray-600"
@@ -387,7 +387,7 @@ const ProductForm = ({
             {/* Type */}
             <div>
               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Type
+                Je veux ajouter :
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -395,68 +395,34 @@ const ProductForm = ({
                   onClick={() => handleChangeCategory("product")}
                   className={`py-2 rounded-xl text-sm font-medium transition-all ${
                     formData.category === "product"
-                      ? "bg-blue-500 text-white"
+                      ? "bg-blue-500 text-white shadow-md"
                       : darkMode
                       ? "bg-[#2a2a4a] text-gray-400"
                       : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  🛍️ Produit
+                  🛍️ Un Produit simple
                 </button>
                 <button
                   type="button"
                   onClick={() => handleChangeCategory("pack")}
                   className={`py-2 rounded-xl text-sm font-medium transition-all ${
                     formData.category === "pack"
-                      ? "bg-gold text-gray-900"
+                      ? "bg-gold text-gray-900 shadow-md font-bold"
                       : darkMode
                       ? "bg-[#2a2a4a] text-gray-400"
                       : "bg-gray-100 text-gray-600"
                   }`}
                 >
-                  📦 Pack
+                  📦 Un Pack complet
                 </button>
               </div>
-            </div>
-
-            {/* ID */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300">
-                  ID <span className="text-gold">(auto-généré)</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={handleRegenerateId}
-                  className="flex items-center gap-1 text-[10px] text-gold hover:underline disabled:opacity-50"
-                  disabled={!!editingProduct}
-                >
-                  <Wand2 className="w-3 h-3" />
-                  Régénérer
-                </button>
-              </div>
-              <input
-                type="text"
-                value={formData.id}
-                onChange={(e) => updateField("id", e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-sm font-mono ${
-                  editingProduct
-                    ? darkMode
-                      ? "bg-[#2a2a4a] border-[#2d3748] text-gray-400 cursor-not-allowed"
-                      : "bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed"
-                    : darkMode
-                    ? "bg-[#2a2a4a] border-[#2d3748] text-white"
-                    : "bg-gray-50 border-gray-200 text-gray-800"
-                } focus:border-gold focus:ring-2 focus:ring-gold/20 outline-none transition-all`}
-                disabled={!!editingProduct}
-                required
-              />
             </div>
 
             <FormInput
               label="Nom"
               name="name"
-              placeholder="Nom du produit"
+              placeholder={formData.category === "pack" ? "Ex: Pack Élégance Royale" : "Ex: Parfum Intense"}
               required
               value={formData.name}
               onChange={updateField}
@@ -465,31 +431,50 @@ const ProductForm = ({
             <FormInput
               label="Description"
               name="description"
-              placeholder="Description"
+              placeholder="Courte description pour la cliente..."
               rows="2"
               value={formData.description}
               onChange={updateField}
               darkMode={darkMode}
             />
-            <FormInput label="Emoji" name="emoji" placeholder="✨" value={formData.emoji} onChange={updateField} darkMode={darkMode} />
           </Section>
 
-          {/* Section: Variantes */}
-          <Section title="Variantes" icon="🎨" section="variants" expanded={expandedSections.variants} onToggle={toggleSection} darkMode={darkMode}>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {formData.variants?.length || 0} variante(s)
-              </span>
+          {/* Section: Composition du Pack (Uniquement si Pack) */}
+          {formData.category === "pack" && (
+            <div className={`p-3.5 rounded-xl border-2 border-gold/40 ${darkMode ? "bg-gold/5" : "bg-gold/5"}`}>
+              <div className="flex items-center gap-2 mb-2">
+                <Package className="w-4 h-4 text-gold" />
+                <h4 className="text-xs font-bold text-gray-800 dark:text-white uppercase tracking-wider">
+                  Composition du Pack (Choisis les produits)
+                </h4>
+              </div>
+              <PackItemSelector
+                existingProducts={existingProducts}
+                selectedItems={formData.items || []}
+                onItemsChange={(items) => updateField("items", items)}
+                darkMode={darkMode}
+              />
             </div>
-            <VariantManager
-              variants={formData.variants || []}
-              onVariantsChange={(variants) => updateField("variants", variants)}
-              isDark={darkMode}
-            />
-          </Section>
+          )}
+
+          {/* Section: Variantes (Uniquement si Produit simple) */}
+          {formData.category === "product" && (
+            <Section title="Variantes (Couleurs, Tailles...)" icon="🎨" section="variants" expanded={expandedSections.variants} onToggle={toggleSection} darkMode={darkMode}>
+              <div className="mb-2 flex items-center gap-2">
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {formData.variants?.length || 0} variante(s) ajoutée(s)
+                </span>
+              </div>
+              <VariantManager
+                variants={formData.variants || []}
+                onVariantsChange={(variants) => updateField("variants", variants)}
+                isDark={darkMode}
+              />
+            </Section>
+          )}
 
           {/* Section: Image */}
-          <Section title="Image du produit" icon="🖼️" section="media" expanded={expandedSections.media} onToggle={toggleSection} darkMode={darkMode}>
+          <Section title="Image & Visuel" icon="🖼️" section="media" expanded={expandedSections.media} onToggle={toggleSection} darkMode={darkMode}>
             <ImageUploader
               onImageUpload={(url) => updateField("image", url)}
               currentImage={formData.image}
@@ -498,14 +483,14 @@ const ProductForm = ({
             {formData.image && formData.image.includes("supabase.co") && (
               <div className="flex items-center gap-2 text-xs text-green-500 bg-green-50 dark:bg-green-500/10 px-3 py-1.5 rounded-lg border border-green-200 dark:border-green-500/20">
                 <Check className="w-3.5 h-3.5" />
-                <span className="truncate">Image sur Supabase Storage</span>
+                <span className="truncate">Image enregistrée avec succès</span>
               </div>
             )}
 
             <FormInput
-              label="Tags (séparés par des virgules)"
+              label="Mots-clés / Catégories (séparés par des virgules)"
               name="tags"
-              placeholder="Soin, Visage"
+              placeholder="Ex: Soin, Parfum, Promotion"
               value={formData.tags}
               onChange={updateField}
               darkMode={darkMode}
@@ -513,21 +498,21 @@ const ProductForm = ({
           </Section>
 
           {/* Section: Prix */}
-          <Section title="Prix" icon="💰" section="pricing" expanded={expandedSections.pricing} onToggle={toggleSection} darkMode={darkMode}>
+          <Section title="Tarif & Prix" icon="💰" section="pricing" expanded={expandedSections.pricing} onToggle={toggleSection} darkMode={darkMode}>
             <div className="grid grid-cols-2 gap-3">
               <FormInput
-                label="Prix fixe"
+                label="Prix en FCFA"
                 name="price"
                 type="number"
-                placeholder="5000"
+                placeholder="Ex: 15000"
                 value={formData.price}
                 onChange={updateField}
                 darkMode={darkMode}
               />
               <FormInput
-                label="Fourchette"
+                label="Ou Fourchette (optionnel)"
                 name="priceRange"
-                placeholder="1000-3000"
+                placeholder="Ex: 10000-20000"
                 value={formData.priceRange}
                 onChange={updateField}
                 darkMode={darkMode}
@@ -535,11 +520,11 @@ const ProductForm = ({
             </div>
           </Section>
 
-          {/* Section: Options avancées */}
-          <Section title="Options avancées" icon="⚙️" section="advanced" expanded={expandedSections.advanced} onToggle={toggleSection} darkMode={darkMode}>
+          {/* Section: Options visuelles avancées */}
+          <Section title="Options d'affichage" icon="✨" section="advanced" expanded={expandedSections.advanced} onToggle={toggleSection} darkMode={darkMode}>
             <div>
               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Popularité
+                Badge / Popularité sur la photo
               </label>
               <select
                 value={formData.popularity}
@@ -550,33 +535,13 @@ const ProductForm = ({
                     : "bg-gray-50 border-gray-200 text-gray-800"
                 } focus:border-gold focus:ring-2 focus:ring-gold/20 outline-none transition-all`}
               >
-                <option value="">Aucune</option>
+                <option value="">Aucun badge</option>
                 <option value="🔥">🔥 Populaire</option>
-                <option value="⭐">⭐ Très populaire</option>
+                <option value="⭐">⭐ Très demandé</option>
                 <option value="🌟">🌟 Le plus vendu</option>
                 <option value="✨">✨ Nouveauté</option>
               </select>
             </div>
-
-            {formData.category === "pack" && (
-              <div className="pt-2">
-                <PackItemSelector
-                  existingProducts={existingProducts}
-                  selectedItems={formData.items || []}
-                  onItemsChange={(items) => updateField("items", items)}
-                  darkMode={darkMode}
-                />
-              </div>
-            )}
-
-            <FormInput
-              label="Couleur du gradient"
-              name="color"
-              placeholder="from-pink-400 to-rose-400"
-              value={formData.color}
-              onChange={updateField}
-              darkMode={darkMode}
-            />
           </Section>
 
           <div className="h-4" />
@@ -593,11 +558,12 @@ const ProductForm = ({
           <div className="flex items-center gap-3 max-w-lg mx-auto">
             <button
               type="button"
+              onChange={handleSubmit}
               onClick={handleSubmit}
-              className="flex-1 bg-gold text-gray-900 py-3.5 rounded-xl font-semibold hover:bg-gold/80 transition-all flex items-center justify-center gap-2 text-sm active:scale-95"
+              className="flex-1 bg-gold text-gray-900 py-3.5 rounded-xl font-semibold hover:bg-gold/80 transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-gold/20 active:scale-95"
             >
               <Save className="w-4 h-4" />
-              {editingProduct ? "Modifier" : "Ajouter"}
+              {editingProduct ? "Enregistrer les modifications" : "Créer et publier"}
             </button>
             <button
               type="button"
