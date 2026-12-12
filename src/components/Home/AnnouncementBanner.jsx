@@ -1,5 +1,5 @@
 // 📄 src/components/Home/AnnouncementBanner.jsx
-// ✅ Version ultra-robuste avec données de secours et affichage garanti
+// ✅ Affiche uniquement les vraies annonces de la base de données (aucun fallback de démo)
 import { useState, useEffect } from 'react';
 import { ExternalLink, Tag, Calendar, Info, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -51,20 +51,8 @@ const AnnouncementBanner = () => {
 
         if (error) throw error;
 
-        // S'il n'y a rien en base, on met une annonce démo par défaut pour que l'utilisateur voie immédiatement le résultat
         if (!data || data.length === 0) {
-          if (mounted) {
-            setAnnouncements([
-              {
-                id: 'demo-1',
-                type: 'promo',
-                title: '🎉 Livraison offerte dès 20 000 FCFA !',
-                message: 'Profitez de la livraison gratuite sur tous nos packs exclusifs ce mois-ci.',
-                link: '/femme',
-                link_label: 'J\'en profite',
-              },
-            ]);
-          }
+          if (mounted) setAnnouncements([]);
           return;
         }
 
@@ -84,19 +72,7 @@ const AnnouncementBanner = () => {
         if (mounted) setAnnouncements(valid.length > 0 ? valid : data);
       } catch (err) {
         console.error('Erreur chargement annonces:', err);
-        // Fallback de démonstration en cas d'erreur réseau/BDD
-        if (mounted) {
-          setAnnouncements([
-            {
-              id: 'demo-1',
-              type: 'promo',
-              title: '🎉 Livraison offerte dès 20 000 FCFA !',
-              message: 'Profitez de la livraison gratuite sur tous nos packs exclusifs ce mois-ci.',
-              link: '/femme',
-              link_label: 'J\'en profite',
-            },
-          ]);
-        }
+        if (mounted) setAnnouncements([]);
       }
     };
 
